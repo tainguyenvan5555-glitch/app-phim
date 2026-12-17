@@ -30,13 +30,29 @@ jobs:
 
         run: xcodebuild -project KKPhim.xcodeproj -scheme KKPhim -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
 
-      - name: Dong goi IPA
+      - name: Ky gia va dong goi IPA
 
         run: |
 
           APP=$(find build/Build/Products -name "KKPhim.app" | head -n 1)
 
-          echo "Tim thay: $APP"
+          cat > ent.plist <<'EOF'
+
+          <?xml version="1.0" encoding="UTF-8"?>
+
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+
+          <plist version="1.0"><dict>
+
+          <key>application-identifier</key><string>com.local.kkphim</string>
+
+          <key>get-task-allow</key><true/>
+
+          </dict></plist>
+
+          EOF
+
+          codesign -f -s - --entitlements ent.plist "$APP"
 
           mkdir Payload
 
