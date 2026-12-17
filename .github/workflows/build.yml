@@ -18,43 +18,29 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Cài công cụ
+      - name: Cai cong cu
 
         run: brew install xcodegen
 
-      - name: Tạo project
+      - name: Tao project
 
         run: xcodegen generate
 
-      - name: Build (arm64, không ký)
+      - name: Build arm64
 
-        shell: bash
+        run: xcodebuild -project KKPhim.xcodeproj -scheme KKPhim -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
 
-        run: |
-
-          xcodebuild -project KKPhim.xcodeproj -scheme KKPhim \
-
-            -configuration Release -sdk iphoneos \
-
-            -destination 'generic/platform=iOS' \
-
-            -derivedDataPath build \
-
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-
-            | tee build.log | tail -n 30
-
-      - name: Ký giả (ldid) cho máy jailbreak
-
-        run: ldid -S build/Build/Products/Release-iphoneos/KKPhim.app/KKPhim || true
-
-      - name: Đóng gói IPA
+      - name: Dong goi IPA
 
         run: |
+
+          APP=$(find build/Build/Products -name "KKPhim.app" | head -n 1)
+
+          echo "Tim thay: $APP"
 
           mkdir Payload
 
-          cp -R build/Build/Products/Release-iphoneos/KKPhim.app Payload/
+          cp -R "$APP" Payload/
 
           zip -qry KKPhim.ipa Payload
 
@@ -65,14 +51,4 @@ jobs:
           name: KKPhim-ipa
 
           path: KKPhim.ipa
-
-      - uses: actions/upload-artifact@v4
-
-        if: failure()
-
-        with:
-
-          name: build-log
-
-          path: build.log
 
