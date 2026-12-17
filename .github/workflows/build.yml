@@ -1,0 +1,78 @@
+name: Build IPA
+
+on:
+
+  workflow_dispatch:
+
+  push:
+
+    branches: [main]
+
+jobs:
+
+  build:
+
+    runs-on: macos-14
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - name: Cài công cụ
+
+        run: brew install xcodegen ldid
+
+      - name: Tạo project
+
+        run: xcodegen generate
+
+      - name: Build (arm64, không ký)
+
+        shell: bash
+
+        run: |
+
+          xcodebuild -project KKPhim.xcodeproj -scheme KKPhim \
+
+            -configuration Release -sdk iphoneos \
+
+            -destination 'generic/platform=iOS' \
+
+            -derivedDataPath build \
+
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+
+            | tee build.log | tail -n 30
+
+      - name: Ký giả (ldid) cho máy jailbreak
+
+        run: ldid -S build/Build/Products/Release-iphoneos/KKPhim.app/KKPhim || true
+
+      - name: Đóng gói IPA
+
+        run: |
+
+          mkdir Payload
+
+          cp -R build/Build/Products/Release-iphoneos/KKPhim.app Payload/
+
+          zip -qry KKPhim.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+
+        with:
+
+          name: KKPhim-ipa
+
+          path: KKPhim.ipa
+
+      - uses: actions/upload-artifact@v4
+
+        if: failure()
+
+        with:
+
+          name: build-log
+
+          path: build.log
+
