@@ -23,6 +23,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.kkphim
         PRODUCT_NAME: KKPhim
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+
+
     info:
       path: Config/Info.plist
       properties:
