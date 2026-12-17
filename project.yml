@@ -1,44 +1,98 @@
 name: KKPhim
+
 options:
+
   bundleIdPrefix: com.local
+
   deploymentTarget:
+
     iOS: "12.0"
+
+packages:
+
+  libwebp:
+
+    url: https://github.com/SDWebImage/libwebp-Xcode
+
+    from: 1.1.0
+
 settings:
+
   base:
+
     SWIFT_VERSION: "5.0"
+
     TARGETED_DEVICE_FAMILY: "1"
+
     ENABLE_BITCODE: "NO"
+
     ONLY_ACTIVE_ARCH: "NO"
+
   configs:
+
     Release:
+
       SWIFT_OPTIMIZATION_LEVEL: "-Osize"
+
       SWIFT_COMPILATION_MODE: wholemodule
+
 targets:
+
   KKPhim:
+
     type: application
+
     platform: iOS
+
     sources:
+
       - path: Sources
+
+    dependencies:
+
+      - package: libwebp
+
+        product: libwebp
+
     settings:
+
       base:
+
         PRODUCT_BUNDLE_IDENTIFIER: com.local.kkphim
+
         PRODUCT_NAME: KKPhim
+
         CODE_SIGNING_ALLOWED: "NO"
+
         CODE_SIGNING_REQUIRED: "NO"
+
         CODE_SIGN_IDENTITY: ""
+
         CODE_SIGN_STYLE: Manual
+
         DEVELOPMENT_TEAM: ""
 
-
     info:
+
       path: Config/Info.plist
+
       properties:
+
         CFBundleDisplayName: KKPhim
+
         UILaunchStoryboardName: LaunchScreen
+
         UIRequiredDeviceCapabilities: [arm64]
+
         UISupportedInterfaceOrientations:
+
           - UIInterfaceOrientationPortrait
+
           - UIInterfaceOrientationLandscapeLeft
+
           - UIInterfaceOrientationLandscapeRight
+
         NSAppTransportSecurity:
+
           NSAllowsArbitraryLoadsForMedia: true
+
