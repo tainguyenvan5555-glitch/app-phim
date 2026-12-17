@@ -20,7 +20,7 @@ jobs:
 
       - name: Cài công cụ
 
-        run: brew install xcodegen ldid
+        run: brew install xcodegen
 
       - name: Tạo project
 
